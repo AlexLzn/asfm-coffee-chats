@@ -8,7 +8,8 @@ You do not need to repeat any of this. It is already in place in the Supabase pr
 
 - The database tables and the row-level security rules that decide who can see what (migrations `0001_init.sql`, `0002_staff_admin.sql` and `0003_hardening.sql`).
 - Site URL and Redirect URLs point at `https://alexlzn.github.io/asfm-coffee-chats/` (step 2 is done).
-- Sign-in is Google or an email code (step 3). Phone, anonymous and password sign-in are off.
+- Resend is connected (step 4): the send-only key is in Supabase's function secrets and SMTP settings, `MAIL_FROM` is `coffeechats@mail.asfm.edu.mx`, and the domain is registered in Resend. **Waiting on school IT** to add the DNS records in `docs/IT-DNS.md`.
+- Sign-in is Google or an email code (step 3), with the 6-digit code email. Phone, anonymous and password sign-in are off.
 - Two file storage buckets: `consent-letters` (private, for the signed parent letters) and `alumni-photos` (public, for alumni profile photos).
 - The five sessions: Jan 29, Feb 26, Mar 9, Apr 30 and May 28, 2027.
 - The email sender (`send-emails`), with its `CRON_SECRET`, and a scheduled job (`send-coffee-emails`) that runs it every minute. Until step 4 is done it answers "RESEND_API_KEY not set" and leaves every email waiting in the queue. Nothing is lost.

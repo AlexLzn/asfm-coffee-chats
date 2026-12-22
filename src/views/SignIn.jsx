@@ -78,13 +78,13 @@ export default function SignIn() {
             </>
           ) : (
             <form onSubmit={verify} className="signin-form" noValidate>
-              <label className="f" htmlFor="si-code">Check <b>{sentTo}</b>. Click the sign-in link in the email, or type its 6-digit code here.</label>
+              <label className="f" htmlFor="si-code">Enter the 6-digit code we sent to <b>{sentTo}</b></label>
               <div className="signin-row">
                 <input id="si-code" ref={codeRef} className="code" inputMode="numeric" autoComplete="one-time-code" maxLength={7} placeholder="123456"
                   value={code} onChange={e => { setCode(e.target.value.replace(/[^\d ]/g, '')); setErr(''); }} aria-invalid={!!err} aria-describedby="si-msg" />
                 <button className="btn pri" disabled={!!busy}>{busy === 'verify' ? 'Checking…' : 'Sign in'}</button>
               </div>
-              <div className="hint">It can take a minute. Check spam too. The email works for 10 minutes.</div>
+              <div className="hint">It can take a minute. Check spam too. The code works for 10 minutes.</div>
               <div className="row" style={{ gap: 8 }}>
                 <button type="button" className="btn ghost sm" onClick={() => { setSentTo(''); setErr(''); }}>Use a different email</button>
                 <button type="button" className="btn ghost sm" disabled={!!busy} onClick={send}>Send a new code</button>

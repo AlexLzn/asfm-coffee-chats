@@ -8,7 +8,7 @@ You do not need to repeat any of this. It is already in place in the Supabase pr
 
 - The database tables and the row-level security rules that decide who can see what (migrations `0001_init.sql`, `0002_staff_admin.sql` and `0003_hardening.sql`).
 - Site URL and Redirect URLs point at `https://alexlzn.github.io/asfm-coffee-chats/` (step 2 is done).
-- Email, phone and anonymous sign-in are off (step 3 is done). The database also refuses any account that is not a Google sign-in.
+- Sign-in is Google or an email code (step 3). Phone, anonymous and password sign-in are off.
 - Two file storage buckets: `consent-letters` (private, for the signed parent letters) and `alumni-photos` (public, for alumni profile photos).
 - The five sessions: Jan 29, Feb 26, Mar 9, Apr 30 and May 28, 2027.
 - The email sender (`send-emails`), with its `CRON_SECRET`, and a scheduled job (`send-coffee-emails`) that runs it every minute. Until step 4 is done it answers "RESEND_API_KEY not set" and leaves every email waiting in the queue. Nothing is lost.
@@ -51,13 +51,13 @@ After sign-in, Google and Supabase send people back to the site. Supabase only s
 2. **Site URL**: `<your GitHub Pages address>`, for example `https://USERNAME.github.io/REPO/`. Click **Save**.
 3. Under **Redirect URLs**, click **Add URL** and add the same address, for example `https://USERNAME.github.io/REPO/`. Add it a second time with `**` on the end (`https://USERNAME.github.io/REPO/**`) so links with extra characters also work. Save.
 
-## 3. Turn off email and password sign-ups
+## 3. Email-code sign-in (already on)
 
-Google should be the only way in, so nobody can create an account with a made-up email.
+People can sign in with Google **or** by typing their email and getting a sign-in email. There are no passwords: the database wipes any password on new accounts, and `0004_email_code_signin.sql` makes people who sign in by email type their full name once before they can register or apply.
 
-1. In Supabase, go to **Authentication → Sign In / Providers → Email**.
-2. Turn off **Enable Email provider**. Click **Save**. (Already done for the live project.)
-3. Do **not** turn off "Allow new users to sign up" on the same page. That setting blocks new Google sign-ins too.
+Until step 4 (Resend) is done, Supabase's built-in mailer only sends to people on your Supabase team, and only a couple of emails an hour. So only you can test email sign-in until then. Everyone else should use Google.
+
+After step 4, switch the sign-in email to show a 6-digit code (it works even when school mail scanners open links first): in Supabase, **Authentication → Emails**, set the **Magic link** and **Confirm signup** templates to the subjects and HTML in `supabase/auth-email-templates.json`. Or ask Claude to apply them.
 
 ## 4. Email through Resend
 
@@ -80,6 +80,16 @@ While you are on `onboarding@resend.dev`, Resend only delivers to the email addr
 2. Resend shows a list of DNS records: TXT records for SPF and DKIM, and an MX record. Send the whole list to school IT and ask them to add the records exactly as shown.
 3. When IT says they are done, click **Verify DNS Records** in Resend. It can take from a few minutes to a day. Wait until the domain says **Verified**.
 4. In Supabase → **Edge Functions → Secrets**, change `MAIL_FROM` to `ASFM Coffee Chats <coffeechats@mail.asfm.edu.mx>` (use whichever domain you verified). Save. If `MAIL_FROM` is ever deleted, the app falls back to `coffeechats@asfm.edu.mx`, which only works if `asfm.edu.mx` itself is verified.
+
+### 4c. Send sign-in emails through Resend too
+
+Supabase's own mailer won't deliver sign-in emails to anyone outside your Supabase team. Point it at Resend:
+
+1. In Supabase, go to **Authentication → Emails → SMTP Settings** and turn on **Enable Custom SMTP**.
+2. Sender email: the address you verified in 4b (for example `coffeechats@mail.asfm.edu.mx`). Sender name: `ASFM Coffee Chats`.
+3. Host `smtp.resend.com`, port `465`, username `resend`, password: your Resend API key. Save.
+4. In **Authentication → Rate Limits**, raise **Emails sent per hour** to about 100.
+5. Set the code-style templates from `supabase/auth-email-templates.json` (step 3).
 
 ## 5. Add the first PCC counselor
 

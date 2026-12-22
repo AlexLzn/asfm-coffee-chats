@@ -42,6 +42,19 @@ export async function signInWithGoogle() {
 }
 export const SCHOOL_HINT = SCHOOL_DOMAIN;
 
+// Email sign-in is a 6-digit code (no passwords). Codes survive school mail scanners that
+// "click" links in advance, and work when the email is read on a different device.
+export async function sendEmailCode(email) {
+  must(await sb.auth.signInWithOtp({
+    email: email.trim().toLowerCase(),
+    options: { shouldCreateUser: true, emailRedirectTo: window.location.origin + window.location.pathname }
+  }));
+}
+export async function verifyEmailCode(email, code) {
+  must(await sb.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code.replace(/\D/g, ''), type: 'email' }));
+}
+export const setMyName = async name => must(await sb.rpc('set_my_name', { p_name: name }));
+
 export const signOut = () => sb.auth.signOut();
 export const onAuthChange = cb => sb.auth.onAuthStateChange(() => cb()).data.subscription.unsubscribe;
 

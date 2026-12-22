@@ -15,7 +15,7 @@ import PccProgress from './views/PccProgress.jsx';
 import PccAlumni from './views/PccAlumni.jsx';
 import PccEmails from './views/PccEmails.jsx';
 import PccSettings from './views/PccSettings.jsx';
-import SignIn from './views/SignIn.jsx';
+import SignIn, { NameStep } from './views/SignIn.jsx';
 
 const ic = I => <I size="1em" strokeWidth={1.8} />;
 
@@ -87,9 +87,10 @@ export default function App() {
   }, [user, view, applyTo, pendingAlumni, go]);
 
   // Demo: no login screen, open as the first demo person and let the top bar switch roles.
-  // Live: signed-out visitors get the Google sign-in screen.
+  // Live: signed-out visitors get the sign-in screen (Google or an email code).
   if (user === null && api.mode === 'live') return <SignIn />;
   if (!user) return <div className="empty" style={{ paddingTop: 120 }}>Loading…</div>;
+  if (api.mode === 'live' && user.name_confirmed === false) return <NameStep user={user} onDone={load} />;
 
   const screen = applyTo ? (
     <ApplyWizard user={user} alumnus={applyTo} onDone={() => go('requests')} onCancel={() => setApplyTo(null)} />

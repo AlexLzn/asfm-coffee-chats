@@ -301,3 +301,7 @@ export async function addSession(s) {
   S.sessions = [...S.sessions, s].sort((a, b) => a.starts_on.localeCompare(b.starts_on)); save();
 }
 export async function setSessionOpen(id, open) { need('pcc'); S.sessions.find(s => s.id === id).apply_open = open; save(); }
+
+export async function sendEmailCode() { throw new Error('The demo has no sign-in.'); }
+export async function verifyEmailCode() { throw new Error('The demo has no sign-in.'); }
+export async function setMyName(name) { me().full_name = name.trim(); me().name_confirmed = true; save(); }

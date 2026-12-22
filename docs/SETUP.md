@@ -6,7 +6,9 @@ This is for the person putting ASFM Coffee Chats live. It takes about an hour, m
 
 You do not need to repeat any of this. It is already in place in the Supabase project `cjblmfwwjgddcfojycjj` (region us-west-2):
 
-- The database tables and the row-level security rules that decide who can see what (migrations `0001_init.sql` and `0002_staff_admin.sql`).
+- The database tables and the row-level security rules that decide who can see what (migrations `0001_init.sql`, `0002_staff_admin.sql` and `0003_hardening.sql`).
+- Site URL and Redirect URLs point at `https://alexlzn.github.io/asfm-coffee-chats/` (step 2 is done).
+- Email, phone and anonymous sign-in are off (step 3 is done). The database also refuses any account that is not a Google sign-in.
 - Two file storage buckets: `consent-letters` (private, for the signed parent letters) and `alumni-photos` (public, for alumni profile photos).
 - The five sessions: Jan 29, Feb 26, Mar 9, Apr 30 and May 28, 2027.
 - The email sender (`send-emails`), with its `CRON_SECRET`, and a scheduled job (`send-coffee-emails`) that runs it every minute. Until step 4 is done it answers "RESEND_API_KEY not set" and leaves every email waiting in the queue. Nothing is lost.
@@ -54,7 +56,7 @@ After sign-in, Google and Supabase send people back to the site. Supabase only s
 Google should be the only way in, so nobody can create an account with a made-up email.
 
 1. In Supabase, go to **Authentication → Sign In / Providers → Email**.
-2. Turn off **Enable Email provider**. Click **Save**.
+2. Turn off **Enable Email provider**. Click **Save**. (Already done for the live project.)
 3. Do **not** turn off "Allow new users to sign up" on the same page. That setting blocks new Google sign-ins too.
 
 ## 4. Email through Resend

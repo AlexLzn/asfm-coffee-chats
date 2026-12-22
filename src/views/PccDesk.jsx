@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Eye, Shuffle, Upload, X } from 'lucide-react';
 import { api } from '../lib/api/index.js';
 import { BLOCKS, RUBRIC, blockTime, meetsCriteria, rangeLabel } from '../lib/constants.js';
@@ -35,10 +35,24 @@ function Grades({ app, onSave }) {
 }
 
 function Applicant({ app, onPatch, onGrades, onView }) {
-  const e = isEligible(app);
-  const total = rubricTotal(app);
-  const p = priority(app, 'preview');
-  const setRubric = (k, val) => onPatch({ rubric: { ...(app.rubric ?? { specific: 0, research: 0, purpose: 0 }), [k]: +val } });
+  // Scores live locally first, so quick picks merge instead of overwriting each other
+  // while the previous save is still on its way.
+  const [rubric, setLocalRubric] = useState(app.rubric);
+  const latest = useRef(app.rubric);
+  const editedAt = useRef(0);
+  useEffect(() => {
+    if (Date.now() - editedAt.current < 5000) return; // a reload from before our last pick
+    latest.current = app.rubric; setLocalRubric(app.rubric);
+  }, [app.rubric]);
+  const view = { ...app, rubric };
+  const e = isEligible(view);
+  const total = rubricTotal(view);
+  const p = priority(view, 'preview');
+  const setRubric = (k, val) => {
+    const next = { ...(latest.current ?? { specific: 0, research: 0, purpose: 0 }), [k]: +val };
+    latest.current = next; editedAt.current = Date.now(); setLocalRubric(next);
+    onPatch({ rubric: next });
+  };
   const needsAppeal = app.record && !meetsCriteria(app.record);
   return (
     <div className="card applicant">
@@ -101,7 +115,7 @@ function Applicant({ app, onPatch, onGrades, onView }) {
           {RUBRIC.map(r => (
             <div className="rubric-row" key={r.key} title={r.hint}>
               <span>{r.label}</span>
-              <Select size="sm" menuWidth={90} align="right" ariaLabel={r.label} placeholder="–" value={app.rubric?.[r.key] ?? ''}
+              <Select size="sm" menuWidth={90} align="right" ariaLabel={r.label} placeholder="–" value={rubric?.[r.key] ?? ''}
                 onChange={v => setRubric(r.key, v)} options={[0, 1, 2, 3].map(n => ({ value: n, label: String(n) }))} />
             </div>
           ))}

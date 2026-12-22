@@ -53,5 +53,6 @@ The site is hosted on GitHub Pages. `npm run build:live` builds it with the keys
 - `src/components/Dock.jsx`, `src/components/reactbits/`: React Bits components
 - `supabase/migrations/0001_init.sql`: schema, RLS, storage policies, `approve_match`, email queue
 - `supabase/migrations/0002_staff_admin.sql`: lets PCC manage staff from the Settings screen
+- `supabase/migrations/0003_hardening.sql`: Google-only sign-up, locked names and grade levels, re-review after alumni edits, locked approved matches, `cancel_match`, safer email sending
 - `supabase/functions/send-emails`: sends due emails (run every minute by pg_cron)
 - `docs/`: setup, counselor guide, privacy

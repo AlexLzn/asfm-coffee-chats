@@ -208,10 +208,19 @@ begin
   delete from matches where id = m.id;
 end $$;
 
--- Thank-you rows are per alumnus, not per match, so deleting one match never drops it.
-alter table public.email_queue drop constraint if exists email_queue_match_id_fkey;
-alter table public.email_queue add constraint email_queue_match_id_fkey
-  foreign key (match_id) references public.matches (id) on delete set null;
+-- Thank-you rows carry no match_id (they are per alumnus), so deleting one match never drops them;
+-- per-match reminders still cascade away with their match.
+
+-- Audit rows for tables keyed by student_id (student_records) on DELETE.
+create or replace function public.audit() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into audit_log (actor, tbl, row_id, action, diff)
+  values (auth.uid(), tg_table_name,
+          coalesce(to_jsonb(new) ->> 'id', to_jsonb(new) ->> 'student_id', to_jsonb(old) ->> 'id', to_jsonb(old) ->> 'student_id'),
+          tg_op, case when tg_op = 'DELETE' then to_jsonb(old) else to_jsonb(new) end);
+  return coalesce(new, old);
+end $$;
 
 -- ---------------------------------------------------------------- email sender bookkeeping
 alter table public.email_queue add column attempts int not null default 0;

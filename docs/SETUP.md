@@ -60,7 +60,24 @@ Until step 4 (Resend) is done, Supabase's built-in mailer only sends to people o
 
 After step 4, switch the sign-in email to show a 6-digit code (it works even when school mail scanners open links first): in Supabase, **Authentication → Emails**, set the **Magic link** and **Confirm signup** templates to the subjects and HTML in `supabase/auth-email-templates.json`. Or ask Claude to apply them.
 
-## 4. Email through Resend
+## 4a. Email now, from a Gmail account (until the school domain is verified)
+
+Resend only delivers to your own address until school IT adds the DNS records in `docs/IT-DNS.md`. To send to everyone today, use a Gmail account. The app switches to it by itself as soon as `SMTP_PASS` is set.
+
+1. Create a Gmail account for the program, e.g. `asfm.coffeechats@gmail.com`.
+2. Turn on 2-Step Verification for it: [myaccount.google.com/security](https://myaccount.google.com/security).
+3. Create an app password: [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords). Name it `Supabase` and copy the 16 letters (no spaces).
+4. Supabase → **Edge Functions → Secrets**, add:
+   - `SMTP_USER` = the Gmail address
+   - `SMTP_PASS` = the app password
+   - `MAIL_FROM` = `ASFM Coffee Chats <the Gmail address>` (replace the existing value)
+5. Supabase → **Authentication → Emails → SMTP Settings** (for sign-in codes): sender email = the Gmail address, sender name `ASFM Coffee Chats`, host `smtp.gmail.com`, port `465`, username = the Gmail address, password = the app password. Save.
+
+Gmail sends up to about 500 emails a day. If it hits that, emails wait and go out the next day; nothing is lost.
+
+**Switching to the school domain later:** once Resend shows `mail.asfm.edu.mx` as **Verified**, set the secret `MAIL_PROVIDER` = `resend` and `MAIL_FROM` = `ASFM Coffee Chats <coffeechats@mail.asfm.edu.mx>`, and point the SMTP settings back at Resend (4c). Or ask Claude to do it.
+
+## 4. Email through Resend (the long-term setup)
 
 The app sends its emails through Resend (resend.com).
 
